@@ -1,0 +1,36 @@
+.user {
+  background: #e7f1fb;
+  margin-left: auto;
+}
+.bot {
+  background: #f0efec;
+}
+.user, .bot {
+  max-width: 70%;
+  padding: 8px 12px;
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+.composer {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.composer input {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid #ccc;
+  border-radius: 20px;
+  font-size: 15px;
+}
+.composer button {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 20px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+.composer button:disabled {
+  background: #9ca3af;
+}

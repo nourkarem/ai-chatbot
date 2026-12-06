@@ -1,0 +1,17 @@
+
+
+
+
+@for (msg of messages(); track $index){
+<div  [class]="msg.role" [innerHTML]="toHtml(msg.text)"></div>}
+
+
+@if(loading())
+{thinking}
+
+<div class="composer">
+<input [(ngModel)]="draft" (keyup.enter)="send()" placeholder="ask Ai">
+
+<button [disabled]="loading()" (click)="send()">Send</button>
+    </div>
+
