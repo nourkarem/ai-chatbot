@@ -16,8 +16,8 @@ const {MemoryVectorStore} =require('@langchain/classic/vectorstores/memory')
 
 
 const {Chroma} =require ('@langchain/community/vectorstores/chroma')
-
-
+const { ChromaClient } = require("chromadb");
+const client = new ChromaClient({ path: "http://localhost:8000" });
 const app= express();
 app.use(cors());
 app.use(express.json());
@@ -104,6 +104,9 @@ async (req,res)=>
          pageContent: chunk.pageContent,
          metadata: { pageNumber: chunk.metadata.loc.pageNumber },}))
     // vectorStore = await MemoryVectorStore.fromDocuments(chunks, embeddings)
+    try {
+       await client.deleteCollection({ name: "pdf-docs" });
+        } catch (err) {}
     vectorStore = await Chroma.fromDocuments(cleanchunks, embeddings,{
         collectionName: "pdf-docs",
         url:"http://localhost:8000"
