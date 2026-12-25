@@ -8,7 +8,14 @@ export class ChatService {
     private http= inject(HttpClient);
     SendMessage(message:string)
     {
-       return  this.http.post<{reply:string}>('http://localhost:5000/chat',{message});
+       return  this.http.post<{reply:string, sources:number[]}>('http://localhost:5000/chat',{message});
+
+    }
+
+    UploadPDF(file:File)
+    { const formData = new FormData();
+        formData.append("file",file);
+       return  this.http.post<{chunks:number}>('http://localhost:5000/upload', formData)
 
     }
 

@@ -1,9 +1,15 @@
 
 
-
+<input type="file" accept=".pdf" (change)="onFile($event)">
 
 @for (msg of messages(); track $index){
-<div  [class]="msg.role" [innerHTML]="toHtml(msg.text)"></div>}
+<div  [class]="msg.role" [innerHTML]="toHtml(msg.text)"></div>
+@if (msg.sources) {
+  @for (s of msg.sources; track $index) {
+    <span>p. {{ s }}</span>
+    
+  }
+}}
 
 
 @if(loading())
