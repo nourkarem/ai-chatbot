@@ -8,11 +8,15 @@ const {SystemMessage, HumanMessage} =require('@langchain/core/messages')
 
 const multer =require ('multer')
 const upload= multer ({dest:'uploads/'});
-let vectorStore= null;
+
 const {PDFLoader} =require('@langchain/community/document_loaders/fs/pdf')
 const {RecursiveCharacterTextSplitter } = require('@langchain/textsplitters')
  
 const {MemoryVectorStore} =require('@langchain/classic/vectorstores/memory')
+
+
+const {Chroma} =require ('@langchain/community/vectorstores/chroma')
+
 
 const app= express();
 app.use(cors());
@@ -30,6 +34,8 @@ const model= new ChatGoogleGenerativeAI(
 const embeddings = new GoogleGenerativeAIEmbeddings({
   model: "gemini-embedding-001",
 });
+let vectorStore= new Chroma(embeddings,{ collectionName: "pdf-docs",
+        url:"http://localhost:8000"})
 const SYSTEM_PROMPT = 'You are a helpful assistant. Answer ONLY from the context. If the answer is not in the context, reply only with: I don\'t know.';
 app.get('/health',(req,res)=>{
     res.json({status:'ok'});
@@ -65,7 +71,7 @@ app.post('/chat',async (req,res) =>{
          new HumanMessage(prompt )
         ]    
     );
-    const sources = docs.map((doc) => doc.metadata.loc.pageNumber
+    const sources = docs.map((doc) => doc.metadata.pageNumber
 
     )
     res.json({ reply: aiMsg.text, sources });}
@@ -94,7 +100,14 @@ async (req,res)=>
     const chunks= await spitter.splitDocuments(docs)
     console.log(chunks.length);
     console.log(chunks[0].metadata);
-    vectorStore = await MemoryVectorStore.fromDocuments(chunks, embeddings)
+    const cleanchunks= chunks.map((chunk)=>({
+         pageContent: chunk.pageContent,
+         metadata: { pageNumber: chunk.metadata.loc.pageNumber },}))
+    // vectorStore = await MemoryVectorStore.fromDocuments(chunks, embeddings)
+    vectorStore = await Chroma.fromDocuments(cleanchunks, embeddings,{
+        collectionName: "pdf-docs",
+        url:"http://localhost:8000"
+    })
     console.log("stored", vectorStore.memoryVectors.length);
     console.log(vectorStore.memoryVectors[0].embedding.slice(0, 5));
     console.log(vectorStore.memoryVectors[0].embedding.length);
